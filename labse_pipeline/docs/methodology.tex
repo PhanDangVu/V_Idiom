@@ -1,0 +1,171 @@
+\documentclass{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+
+\begin{document}
+
+\section{Methodology}
+
+\subsection{V-Idiom Neuro-Symbolic}
+This study introduces \textbf{V-Idiom Neuro-Symbolic}, an ontology-anchored neuro-symbolic
+framework for graded cross-lingual idiom equivalence between Vietnamese and English. Each idiom
+is represented by its figurative gloss and a four-axis conceptual frame (Context, Action,
+Result, and Purpose) whose values are drawn from a controlled inventory of criteria. The
+framework operates in four stages (Figure~\ref{fig:pipeline}): (i) the conceptual frames of
+each idiom pair are compared axis by axis to obtain an ontology similarity score, where an
+exactly shared criterion contributes 1.0, a semantically related criterion within the same axis
+contributes 0.75, and the sum is normalised by the number of active axes; (ii) the frame labels
+and gloss of each idiom are concatenated into a frame-anchored string, encoded into a
+1024-dimensional L2-normalised embedding using BGE-M3 (cit), and compared via cosine
+similarity; (iii) a final hybrid score is computed by weighting the ontology similarity and the
+Transformer cosine similarity equally; and (iv) each candidate pair is assigned to one of three
+equivalence tiers (Exact Equivalent, Near Equivalent, or Non-Equivalent), subject to a
+gloss-level semantic floor that rejects false frame matches.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{1.png}
+\caption{Overview of the V-Idiom Neuro-Symbolic method.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsubsection{Ontology Frame Matching} ~\\
+Let $\mathcal{X} = \{\mathrm{C}, \mathrm{A}, \mathrm{R}, \mathrm{P}\}$ denote the four axes
+(Context, Action, Result, and Purpose), and let $F_q(x)$ and $F_c(x)$ be the criteria assigned
+to axis $x$ in the frames of the query idiom $q$ and the candidate idiom $c$, respectively
+($F(x) = \varnothing$ if the axis is empty). The score of each axis is defined as
+\begin{equation}
+m(x) =
+\begin{cases}
+1.0, & \text{if } F_q(x) = F_c(x) \neq \varnothing, \\[4pt]
+0.75, & \text{if } F_q(x) \neq F_c(x),\ F_q(x), F_c(x) \neq \varnothing,\ 
+        \operatorname{sim}\big(F_q(x), F_c(x)\big) \geq 0.70, \\[4pt]
+0, & \text{otherwise},
+\end{cases}
+\label{eq:axis_score}
+\end{equation}
+where $\operatorname{sim}(\cdot,\cdot)$ is the precomputed cosine similarity between the
+descriptions of two criteria within the same axis. The set of active axes contains the axes
+that are non-empty in at least one of the two frames:
+\begin{equation}
+\mathcal{A}(q,c) = \{\, x \in \mathcal{X} \mid F_q(x) \neq \varnothing \ \lor\ F_c(x) \neq \varnothing \,\}.
+\label{eq:active_axes}
+\end{equation}
+The ontology score is the sum of the axis scores normalised by the number of active axes,
+so that all axes are weighted equally:
+\begin{equation}
+S_{onto}(q,c) = \frac{1}{|\mathcal{A}(q,c)|} \sum_{x \in \mathcal{A}(q,c)} m(x).
+\label{eq:s_onto}
+\end{equation}
+For example, if $F_q = (\mathrm{C}_1, \mathrm{A}_1, \varnothing, \varnothing)$ and
+$F_c = (\mathrm{C}_1, \mathrm{A}_1, \mathrm{R}_1, \varnothing)$, then $|\mathcal{A}(q,c)| = 3$
+and $S_{onto} = (1 + 1 + 0)/3 \approx 0.67$.
+
+A pair whose frames are identical on every axis is referred to as a \textit{hard frame match}:
+\begin{equation}
+F_q(x) = F_c(x)\ \ \forall x \in \mathcal{X}
+\ \ \land\ \ \mathcal{A}(q,c) \neq \varnothing
+\ \ \Longrightarrow\ \ S_{onto}(q,c) = 1,
+\label{eq:hard_match}
+\end{equation}
+and is directly assigned to the Exact Equivalent tier.
+
+\subsubsection{Frame-Anchored Embedding} ~\\
+For each idiom $i$, the natural-language labels of its frame criteria are concatenated with
+its figurative gloss $g_i$ into a frame-anchored string
+\begin{equation}
+t_i = \texttt{[}\,\text{Context: } \ell_{\mathrm{C}} \mid \text{Action: } \ell_{\mathrm{A}}
+\mid \text{Result: } \ell_{\mathrm{R}} \mid \text{Purpose: } \ell_{\mathrm{P}}\,\texttt{]} : g_i,
+\label{eq:frame_string}
+\end{equation}
+where $\ell_x$ is the label of the criterion on axis $x$, written in the language of the idiom,
+and empty axes are omitted. The frame serves as a structural anchor that guides the encoder
+towards the conceptual structure of the idiom rather than its surface form.
+
+Both the frame-anchored string $t_i$ and the gloss $g_i$ are encoded with BGE-M3 into
+1024-dimensional embeddings, which are then L2-normalised:
+\begin{equation}
+\mathbf{e}^{FG}_i = \frac{E(t_i)}{\lVert E(t_i) \rVert_2}, \qquad
+\mathbf{e}^{G}_i = \frac{E(g_i)}{\lVert E(g_i) \rVert_2}, \qquad
+\mathbf{e}^{FG}_i, \mathbf{e}^{G}_i \in \mathbb{R}^{1024},
+\label{eq:embedding}
+\end{equation}
+where $E(\cdot)$ denotes the BGE-M3 encoder. The cosine similarity between two vectors
+$\mathbf{u}$ and $\mathbf{v}$ is defined as
+\begin{equation}
+\cos(\mathbf{u}, \mathbf{v}) = \frac{\mathbf{u} \cdot \mathbf{v}}{\lVert \mathbf{u} \rVert_2 \, \lVert \mathbf{v} \rVert_2}
+= \frac{\sum_{k=1}^{d} u_k v_k}{\sqrt{\sum_{k=1}^{d} u_k^2}\,\sqrt{\sum_{k=1}^{d} v_k^2}},
+\label{eq:cosine}
+\end{equation}
+which reduces to the dot product $\mathbf{u} \cdot \mathbf{v}$ for L2-normalised vectors.
+For a query idiom $q$ and a candidate idiom $c$, two similarities are computed:
+\begin{equation}
+S_{Transformer}(q,c) = \mathbf{e}^{FG}_q \cdot \mathbf{e}^{FG}_c, \qquad
+S_{Gloss}(q,c) = \mathbf{e}^{G}_q \cdot \mathbf{e}^{G}_c.
+\label{eq:similarities}
+\end{equation}
+$S_{Transformer}$ measures the similarity of the frame-anchored representations, whereas
+$S_{Gloss}$ measures the similarity of the figurative meanings alone and serves as the
+semantic floor for each candidate pair.
+
+\subsubsection{Hybrid Scoring and Tiered Equivalence} ~\\
+For candidate pairs that are not hard frame matches, the neural and symbolic signals are
+combined linearly with equal weights:
+\begin{equation}
+S_{hybrid}(q,c) = \alpha \cdot S_{Transformer}(q,c) + (1 - \alpha) \cdot S_{onto}(q,c),
+\qquad \alpha = 0.5.
+\label{eq:hybrid}
+\end{equation}
+For hard frame matches (Eq.~\ref{eq:hard_match}), the embedding computation is skipped and
+$S_{hybrid}(q,c) = 1$ is assigned directly.
+
+To prevent structural overlap from compensating for divergent figurative meanings, a
+gloss-level semantic floor $\tau_{G} = 0.60$ is imposed. A candidate whose hybrid score is
+high but whose gloss similarity falls below the floor is flagged as a \textit{false frame match}:
+\begin{equation}
+\mathrm{FFM}(q,c) \iff S_{hybrid}(q,c) \geq \tau_{E} \ \land\ S_{Gloss}(q,c) < \tau_{G}.
+\label{eq:ffm}
+\end{equation}
+Each candidate pair is then assigned to one of three equivalence tiers:
+\begin{equation}
+\mathrm{Tier}(q,c) =
+\begin{cases}
+\textit{Exact}, & \text{if } S_{onto} = 1 \ \text{(hard frame match)}, \\[4pt]
+\textit{Exact}, & \text{if } S_{hybrid} \geq \tau_{E} \ \land\ S_{onto} \geq \theta_{E}
+                  \ \land\ S_{Gloss} \geq \tau_{G}, \\[4pt]
+\textit{Near},  & \text{if } S_{hybrid} \geq \tau_{N} \ \land\ S_{onto} \geq \theta_{N}
+                  \ \land\ S_{Gloss} \geq \tau_{G}, \\[4pt]
+\textit{Non},   & \text{otherwise (including } \mathrm{FFM}(q,c)\text{)},
+\end{cases}
+\label{eq:tier}
+\end{equation}
+where the conditions are evaluated in order, and the thresholds are set to
+$\tau_{E} = 0.80$, $\theta_{E} = 0.75$, $\tau_{N} = 0.62$, $\theta_{N} = 0.50$, and
+$\tau_{G} = 0.60$ (Table~\ref{tab:thresholds}). The semantic floor $\tau_{G}$ is therefore
+a necessary condition for both positive tiers of score-based assignment. Within each tier,
+candidates are ranked in descending order of $S_{hybrid}$, and Exact Equivalents precede
+Near Equivalents in the final candidate list.
+
+\begin{table}[h]
+\centering
+\caption{Scoring weights and decision thresholds.}
+\label{tab:thresholds}
+\begin{tabular}{llc}
+\hline
+\textbf{Symbol} & \textbf{Description} & \textbf{Value} \\
+\hline
+$\alpha$       & Weight of $S_{Transformer}$ in $S_{hybrid}$          & 0.50 \\
+$1-\alpha$     & Weight of $S_{onto}$ in $S_{hybrid}$                 & 0.50 \\
+$\tau_{E}$     & Hybrid threshold for Exact Equivalent                & 0.80 \\
+$\theta_{E}$   & Ontology threshold for Exact Equivalent              & 0.75 \\
+$\tau_{N}$     & Hybrid threshold for Near Equivalent                 & 0.62 \\
+$\theta_{N}$   & Ontology threshold for Near Equivalent               & 0.50 \\
+$\tau_{G}$     & Semantic floor on $S_{Gloss}$                        & 0.60 \\
+--             & Related-criterion similarity threshold               & 0.70 \\
+\hline
+\end{tabular}
+\end{table}
+
+\end{document}
