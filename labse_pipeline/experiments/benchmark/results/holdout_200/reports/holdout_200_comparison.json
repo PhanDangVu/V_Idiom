@@ -1,0 +1,37 @@
+{
+  "dataset": "/Users/phandangvu/Desktop/ontology/onto-python/labse_pipeline/data/200_idioms-v5.csv",
+  "systems": {
+    "Codex CLI (gpt-6.1-sol)": {
+      "ok": 200,
+      "errors": 0,
+      "exact_match": 92,
+      "coverage": 0.81,
+      "precision_when_covered": 0.5679,
+      "latency_mean_ms": 3023.76,
+      "latency_p50_ms": 2963.28,
+      "latency_p95_ms": 3433.67
+    },
+    "AGY CLI (gemini-4-neon-high)": {
+      "ok": 200,
+      "errors": 0,
+      "exact_match": 65,
+      "coverage": 0.84,
+      "precision_when_covered": 0.3869,
+      "latency_mean_ms": 7719.27,
+      "latency_p50_ms": 7616.37,
+      "latency_p95_ms": 9895.46
+    },
+    "Hybrid 5-fold (oracle VI frame/gloss)": {
+      "ok": 200,
+      "errors": 0,
+      "exact_match": 176,
+      "coverage": 1.0,
+      "precision_when_covered": 0.88,
+      "latency_mean_ms": 101.91,
+      "latency_p50_ms": 83.19,
+      "latency_p95_ms": 238.43
+    }
+  },
+  "hybrid_protocol": "5-fold: remove held-out Vietnamese records, retain English candidates, use annotated Vietnamese gloss/frame only, then vectorize and apply Ontology/Hybrid.",
+  "caveat": "Hybrid is an oracle-annotation retrieval upper bound; Codex/AGY receive raw idioms. Exact string match is auxiliary; blind human review is the final quality measure."
+}

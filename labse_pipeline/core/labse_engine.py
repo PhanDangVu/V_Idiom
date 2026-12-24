@@ -39,7 +39,7 @@ class LaBSEOntologyEngine:
         self,
         model_name: str = "sentence-transformers/LaBSE",
         csv_path: Path = CSV_PATH,
-        alpha: float = 0.65,
+        alpha: float = 0.50,
         exact_threshold: float = 0.80,
         near_threshold: float = 0.62,
         semantic_floor: float = 0.60,
@@ -335,13 +335,13 @@ class LaBSEOntologyEngine:
         top_k: int = 12,
     ) -> Dict[str, Any]:
         """
-        Đối soát Lai ghép (LaBSE + Bản thể học v6) trên TỪNG CÂU THÀNH NGỮ ĐỘC LẬP:
+        Đối soát Lai ghép (Transformer + Bản thể học v6) trên TỪNG CÂU THÀNH NGỮ ĐỘC LẬP:
         - Sàn ngữ nghĩa bắt buộc: S_Gloss >= 0.60 (chặn trùng khung giả).
-        - Công thức kết hợp: S_hybrid = 0.65 * S_LaBSE + 0.35 * S_onto.
+        - Công thức kết hợp: S_hybrid = 0.50 * S_Transformer + 0.50 * S_onto.
         - Phân 3 nhánh đúng theo Flowchart:
           1. ĐỒNG NGHĨA TUYỆT ĐỐI (S_hybrid >= 0.80 và S_Gloss >= 0.60)
-          2. ĐỒNG NGHĨA MỀM / CẬN NGHĨA (0.65 <= S_hybrid < 0.80 và S_Gloss >= 0.60)
-          3. KHÁC NGHĨA / LOẠI BỎ TRÙNG KHUNG GIẢ (S_Gloss < 0.60 hoặc S_hybrid < 0.65)
+          2. ĐỒNG NGHĨA MỀM / CẬN NGHĨA (0.62 <= S_hybrid < 0.80 và S_Gloss >= 0.60)
+          3. KHÁC NGHĨA / LOẠI BỎ TRÙNG KHUNG GIẢ (S_Gloss < 0.60 hoặc S_hybrid < 0.62)
         """
         has_vi = bool(gloss_vi and str(gloss_vi).strip())
         has_en = bool(gloss_en and str(gloss_en).strip())

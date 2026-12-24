@@ -1,0 +1,8 @@
+{
+  "seed": 42,
+  "code_to_track": {
+    "SYS_A": "codex_cli",
+    "SYS_B": "agy_cli",
+    "SYS_C": "hybrid_holdout_oracle_vi"
+  }
+}

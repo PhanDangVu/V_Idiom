@@ -1,0 +1,10 @@
+{
+  "seed": 42,
+  "code_to_track": {
+    "SYS_A": "pipeline_labse__kb_retrieval",
+    "SYS_B": "codex_cli",
+    "SYS_C": "pipeline_labse__hybrid_final",
+    "SYS_D": "pipeline_labse__llm_suggestion",
+    "SYS_E": "agy_cli"
+  }
+}

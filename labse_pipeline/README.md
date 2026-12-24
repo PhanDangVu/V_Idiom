@@ -21,13 +21,13 @@ Với hai thành ngữ $A$ và $B$:
    * Tính độ khớp có trọng số trên 4 trục: Kết quả ($0.35$), Hành động ($0.30$), Bối cảnh ($0.20$), Mục đích ($0.15$).
    * **Luật Phủ quyết Nhân - Quả (Causal Hard Veto):** Nếu 2 câu có Kết quả đối lập trực tiếp (ví dụ `KQ_Thành_công` vs `KQ_Thất_bại`) hoặc lệch hoàn toàn cả Hành động lẫn Kết quả $\rightarrow S_{\text{onto}} = 0$.
 3. **Điểm Tổng hợp ($S_{\text{hybrid}}$):**
-   $$S_{\text{hybrid}}(A, B) = 0.65 \cdot S_{\text{LaBSE}}(A, B) + 0.35 \cdot S_{\text{onto}}(A, B)$$
+   $$S_{\text{hybrid}}(A, B) = 0.50 \cdot S_{\text{Transformer}}(A, B) + 0.50 \cdot S_{\text{onto}}(A, B)$$
 
 ### 1.3. Hệ thống Ngưỡng Quyết định (Thresholds)
-* **Điều kiện sàn ngữ nghĩa (Semantic Floor):** Bắt buộc $S_{\text{LaBSE}} \ge 0.62$. Nếu $S_{\text{onto}} = 1.0$ (trùng Khung) nhưng $S_{\text{LaBSE}} < 0.62$ $\rightarrow$ Hệ thống tự động gắn cờ **`LOẠI_BỎ_TRÙNG_KHUNG_GIẢ`** (ví dụ: loại bỏ cặp *"Của thiên trả địa"* và *"Của rẻ là của ôi"*).
-* **Mức 1 — Đồng nghĩa Tuyệt đối:** $S_{\text{hybrid}} \ge 0.80$ và $S_{\text{LaBSE}} \ge 0.72$.
-* **Mức 2 — Đồng nghĩa Mềm (Cận nghĩa):** $0.68 \le S_{\text{hybrid}} < 0.80$ và $S_{\text{LaBSE}} \ge 0.62$.
-* **Mức 3 — Không đồng nghĩa:** $S_{\text{hybrid}} < 0.68$ hoặc $S_{\text{LaBSE}} < 0.62$.
+* **Điều kiện sàn ngữ nghĩa (Semantic Floor):** Bắt buộc $S_{\text{Gloss}} \ge 0.60$. Nếu $S_{\text{Gloss}} < 0.60$ $\rightarrow$ Hệ thống tự động gắn cờ **`LOẠI_BỎ_TRÙNG_KHUNG_GIẢ`** (chặn ghép nhầm giữa các thành ngữ có cấu trúc tương tự nhưng khác nghĩa bóng).
+* **Mức 1 — Đồng nghĩa Tuyệt đối / Cứng:** $S_{\text{onto}} = 1.0$ (trùng 100% khung) HOẶC ($S_{\text{hybrid}} \ge 0.80$ và $S_{\text{onto}} \ge 0.75$ và $S_{\text{Gloss}} \ge 0.60$).
+* **Mức 2 — Đồng nghĩa Mềm (Cận nghĩa):** $0.62 \le S_{\text{hybrid}} < 0.80$ và $S_{\text{onto}} \ge 0.50$ và $S_{\text{Gloss}} \ge 0.60$.
+* **Mức 3 — Không đồng nghĩa / Bị loại:** $S_{\text{hybrid}} < 0.62$ hoặc $S_{\text{onto}} < 0.50$ hoặc $S_{\text{Gloss}} < 0.60$.
 
 ---
 

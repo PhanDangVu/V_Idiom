@@ -1,0 +1,60 @@
+# ChatGPT Plus Prompt - Batch 3/5 (10 cau)
+# Huong dan: Mo mot cuoc tro chuyen MOI (hoac Temporary Chat) KHONG chua du lieu tham chieu,
+# dan toan bo phan ben duoi va luu mang JSON tra ve vao file trong chatgpt_imports/.
+# Ghi lai ten model hien thi tren giao dien ChatGPT va ngay chay de dien khi chay import-chatgpt.
+
+You are a bilingual Vietnamese-English linguistics expert specializing in idioms and proverbs. For each Vietnamese idiom or proverb, identify its figurative meaning and provide the most accurate English equivalent. Do NOT translate literally word-for-word if it distorts the figurative meaning. If there is no established, natural English idiom/proverb with closely matching meaning, set has_en_idiom to false, set en_idiom to an empty string "", and provide a concise natural English figurative translation in en_translation. Never invent a fake English idiom.
+
+Task: Translate and analyze each Vietnamese idiom/proverb in the JSON input below.
+Return ONLY a valid JSON array (no extra explanation outside the JSON). Keep the exact same order and IDs. Each object MUST have these exact keys:
+- "id": string (exact ID from input)
+- "vi_idiom": string (exact Vietnamese expression from input)
+- "has_en_idiom": boolean (true only if an established, natural English idiom/proverb closely matches; false if none exists)
+- "en_idiom": string (the best established English idiom/proverb if has_en_idiom is true, otherwise empty string "")
+- "en_translation": string (concise, natural English figurative translation/paraphrase)
+- "vi_meaning": string (brief figurative meaning in Vietnamese)
+- "literal_warning": string (brief note if word-for-word translation distorts the meaning, else "")
+
+Input:
+[
+  {
+    "id": "BM21",
+    "vi_idiom": "Lá lành đùm lá rách"
+  },
+  {
+    "id": "BM22",
+    "vi_idiom": "Một con ngựa đau cả tàu bỏ cỏ"
+  },
+  {
+    "id": "BM23",
+    "vi_idiom": "Bán anh em xa, mua láng giềng gần"
+  },
+  {
+    "id": "BM24",
+    "vi_idiom": "Một điều nhịn, chín điều lành"
+  },
+  {
+    "id": "BM25",
+    "vi_idiom": "Thương người như thể thương thân"
+  },
+  {
+    "id": "BM26",
+    "vi_idiom": "Lời nói chẳng mất tiền mua, lựa lời mà nói cho vừa lòng nhau"
+  },
+  {
+    "id": "BM27",
+    "vi_idiom": "Kính trên nhường dưới"
+  },
+  {
+    "id": "BM28",
+    "vi_idiom": "Bầu ơi thương lấy bí cùng, tuy rằng khác giống nhưng chung một giàn"
+  },
+  {
+    "id": "BM29",
+    "vi_idiom": "Ở bầu thì tròn, ở ống thì dài"
+  },
+  {
+    "id": "BM30",
+    "vi_idiom": "Chín bỏ làm mười"
+  }
+]

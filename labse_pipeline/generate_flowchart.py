@@ -187,10 +187,10 @@ def main():
         box=(350, box3_y1, 2150, box3_y2),
         header_text="3. ĐỐI SOÁT KHUNG BẢN THỂ HỌC 4 TRỤC (TÍNH ĐIỂM S_onto)",
         bullets=[
-            "• Trọng số 4 trục (BC, HD, KQ, MD) BẰNG NHAU: S_onto = (Tổng điểm khớp) / (Tổng số trục tiêu chí) — VD: 2/3 = 0.67, 2/4 = 0.50",
-            "• Khớp chính xác mã tiêu chí (Exact Match): +1.0 điểm trên trục đó",
-            "• Khớp nhóm tiêu chí liên quan (Related Group — Transformer mô tả tiêu chí >= 0.70): +0.75 điểm trên trục đó",
-            "• Phủ quyết nhân quả (Veto): Phạt nặng nếu trùng Bối cảnh nhưng ngược hẳn Kết quả nhân-quả",
+            "• Trọng số 4 trục (BC, HD, KQ, MD) BẰNG NHAU: S_onto = (Tổng điểm khớp) / (Tổng số trục tiêu chí)",
+            "• Ví dụ tỷ lệ trùng khớp: 2/3 trục = 0.67, 2/4 trục = 0.50, 3/4 trục = 0.75",
+            "• Khớp chính xác mã tiêu chí (Exact Match): tính 1.0 điểm trên trục đó",
+            "• Khớp nhóm tiêu chí liên quan (Related Group — Transformer mô tả tiêu chí >= 0.70): tính 0.75 điểm",
         ],
         border_color="#d97706",
         header_bg="#fde68a",
@@ -261,7 +261,7 @@ def main():
         box=(440, box5_y1, 2180, box5_y2),
         header_text="5. TÍNH ĐIỂM TƯƠNG ĐỒNG LAI GHÉP (S_hybrid) & LỌC SÀN NGỮ NGHĨA",
         bullets=[
-            "• Công thức kết hợp Neuro-Symbolic: S_hybrid = 0.65 * S_Transformer + 0.35 * S_onto",
+            "• Công thức kết hợp Neuro-Symbolic (Trọng số 50 - 50): S_hybrid = 0.50 * S_Transformer + 0.50 * S_onto",
             "• Bộ lọc sàn ngữ nghĩa bắt buộc: S_Gloss >= 0.60 (Chặn các câu trùng khung giả nhưng khác nghĩa bóng)",
         ],
         border_color="#334155",
